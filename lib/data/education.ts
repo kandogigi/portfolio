@@ -40,20 +40,14 @@ export const experience: ExperienceEntry[] = [
   {
     title: 'პროგრამირების დაწყება',
     type: 'პროგრამირება',
-    period: '2023',
-    description: 'პირველი ნაბიჯები HTML-ში, CSS-სა და Python-ში. პატარა სკრიპტების და სტატიკური გვერდების შექმნა.',
-  },
-  {
-    title: 'სკოლის ვებსაიტის პროტოტიპი',
-    type: 'სასკოლო პროექტი',
     period: '2024',
-    description: 'კლასელებთან ერთად შევქმენით სკოლის ღონისძიებების გვერდის პროტოტიპი — ვიყავი პასუხისმგებელი ფრონტენდზე.',
+    description: 'პირველი ნაბიჯები HTML-ში, CSS-სა და Python-ში. პატარა სკრიპტების და სტატიკური გვერდების შექმნა.',
   },
   {
     title: 'პირადი პროექტები',
     type: 'პირადი პროექტი',
     period: '2024 — დღემდე',
-    description: 'ვაკეთებ საკუთარ ვებსაიტებს, აპლიკაციებსა და თამაშებს, რომ ვისწავლო JavaScript, React და Git.',
+    description: 'ვაკეთებ საკუთარ ვებსაიტებს, აპლიკაციებსა და თამაშებს, რომ უკეთ ვისწავლო JavaScript და Python.',
   },
   {
     title: 'პრაქტიკული საქმიანობა',
@@ -61,12 +55,18 @@ export const experience: ExperienceEntry[] = [
     period: '2025',
     description: 'მონაწილეობა ჰაკათონებსა და კოდის კლუბში, სადაც ვამოხსნით ალგორითმულ ამოცანებს გუნდურად.',
   },
+  {
+    title: 'სკოლის ვებსაიტის პროტოტიპი',
+    type: 'სასკოლო პროექტი',
+    period: '2026',
+    description: 'კლასელებთან ერთად შევქმენით სკოლის ღონისძიებების გვერდის პროტოტიპი — ვიყავი პასუხისმგებელი ფრონტენდზე.',
+  },
 ]
 
 export const courses: Course[] = [
-  { name: 'Responsive Web Design', platform: 'freeCodeCamp', completed: '2024 წლის მარტი' },
-  { name: 'JavaScript საფუძვლები', platform: 'Codecademy', completed: '2024 წლის ივნისი' },
-  { name: 'Python დამწყებთათვის', platform: 'Coursera', completed: '2024 წლის სექტემბერი' },
+  { name: 'AI-ს საფუძვლები', platform: 'Elements of AI', completed: '2025 წლის მარტი' },
+  { name: 'JavaScript საფუძვლები', platform: 'Codecademy', completed: '2025 წლის ივნისი' },
+  { name: 'Python დამწყებთათვის', platform: 'Coursera', completed: '2025 წლის სექტემბერი' },
 ]
 
 export const certificates: Certificate[] = [

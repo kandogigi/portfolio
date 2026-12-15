@@ -1,3 +1,4 @@
+import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowDown, ArrowRight, MapPin } from 'lucide-react'
 import { profile } from '@/lib/data/profile'
@@ -9,7 +10,8 @@ export function Hero() {
     <section aria-labelledby="hero-title" className="relative overflow-hidden">
       <div aria-hidden className="bg-grid pointer-events-none absolute inset-0" />
       <div className="relative mx-auto max-w-6xl px-5 pb-20 pt-14 md:px-8 md:pb-28 md:pt-24">
-        <div className="flex max-w-3xl flex-col gap-7">
+        <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
+        <div className="flex flex-col gap-7">
           <Reveal>
             <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1.5 text-xs text-muted-foreground">
               <span className="relative flex size-2">
@@ -56,6 +58,20 @@ export function Hero() {
               {profile.location}
             </p>
           </Reveal>
+        </div>
+
+        <Reveal delay={200} className="mx-auto w-full max-w-md lg:max-w-none">
+          <div className="shadow-glow relative aspect-[4/5] overflow-hidden rounded-3xl border border-primary/30 bg-card">
+            <Image
+              src="/images/hero-coding.png"
+              alt="ლეპტოპი კოდით სამუშაო მაგიდაზე ღამის განათებაში"
+              fill
+              priority
+              sizes="(min-width: 1024px) 40vw, 90vw"
+              className="object-cover"
+            />
+          </div>
+        </Reveal>
         </div>
       </div>
     </section>
