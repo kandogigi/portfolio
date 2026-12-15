@@ -9,7 +9,8 @@ export function Hero() {
   return (
     <section aria-labelledby="hero-title" className="relative overflow-hidden">
       <div aria-hidden className="bg-grid pointer-events-none absolute inset-0" />
-      <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 pb-20 pt-14 md:px-8 md:pb-28 md:pt-20 lg:grid-cols-[1.15fr_0.85fr]">
+      <div className="relative mx-auto max-w-6xl px-5 pb-20 pt-14 md:px-8 md:pb-28 md:pt-24">
+        <div className="grid items-center gap-12 lg:grid-cols-[1.15fr_1fr] lg:gap-16">
         <div className="flex flex-col gap-7">
           <Reveal>
             <p className="inline-flex items-center gap-2 rounded-full border border-border bg-card/60 px-3 py-1.5 text-xs text-muted-foreground">
@@ -59,49 +60,21 @@ export function Hero() {
           </Reveal>
         </div>
 
-        <Reveal delay={200} className="mx-auto w-full max-w-sm lg:max-w-none">
-          <ProfileFrame />
+        <Reveal delay={200} className="mx-auto w-full max-w-md lg:max-w-none">
+          <div className="shadow-glow relative aspect-[4/5] overflow-hidden rounded-3xl border border-primary/30 bg-card">
+            <Image
+              src="/images/hero-coding.png"
+              alt="ლეპტოპი კოდით სამუშაო მაგიდაზე ღამის განათებაში"
+              fill
+              priority
+              sizes="(min-width: 1024px) 40vw, 90vw"
+              className="object-cover"
+            />
+          </div>
         </Reveal>
+        </div>
       </div>
     </section>
   )
 }
 
-function ProfileFrame() {
-  return (
-    <div className="relative">
-      <div className="bg-gradient-brand rounded-3xl p-px shadow-glow">
-        <div className="relative aspect-[4/5] overflow-hidden rounded-3xl bg-card">
-          {profile.photo ? (
-            <Image
-              src={profile.photo}
-              alt={profile.fullName}
-              fill
-              priority
-              sizes="(min-width: 1024px) 400px, 90vw"
-              className="object-cover"
-            />
-          ) : (
-            <div className="flex size-full flex-col items-center justify-center gap-5 p-8 text-center">
-              <span className="text-gradient text-8xl font-bold tracking-tight">{profile.initials}</span>
-              <p className="max-w-[16rem] text-pretty font-mono text-xs leading-relaxed text-muted-foreground">
-                {'ფოტოსთვის ადგილი — დაამატე ფაილი public/images-ში და მიუთითე lib/data/profile.ts-ში'}
-              </p>
-            </div>
-          )}
-        </div>
-      </div>
-
-      <div className="shadow-card absolute -bottom-6 -left-4 rounded-2xl border border-border bg-background/90 px-4 py-3 font-mono text-xs backdrop-blur sm:-left-8">
-        <p>
-          <span className="text-accent">const</span> <span className="text-primary">focus</span> ={' '}
-          <span className="text-success">{"'ვებ + თამაშები'"}</span>
-        </p>
-      </div>
-      <div className="shadow-card absolute -right-3 top-8 rounded-2xl border border-border bg-background/90 px-4 py-3 backdrop-blur sm:-right-6">
-        <p className="font-mono text-xs text-muted-foreground">ვსწავლობ</p>
-        <p className="text-sm font-semibold">React · Python</p>
-      </div>
-    </div>
-  )
-}

@@ -1,7 +1,7 @@
 import { Mail } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { socials } from '@/lib/data/profile'
-import { GithubIcon, LinkedinIcon } from '@/components/brand-icons'
+import { GithubIcon } from '@/components/brand-icons'
 
 export function getSocialItems() {
   return [
@@ -10,13 +10,6 @@ export function getSocialItems() {
       label: 'GitHub',
       href: socials.github,
       icon: GithubIcon,
-      external: true,
-    },
-    {
-      key: 'linkedin',
-      label: 'LinkedIn',
-      href: socials.linkedin,
-      icon: LinkedinIcon,
       external: true,
     },
     {

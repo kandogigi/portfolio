@@ -11,9 +11,9 @@ export function SkillsSection() {
         title="ტექნოლოგიები, რომლებსაც ვიყენებ"
         description="ინსტრუმენტები, რომლებითაც ვქმნი ჩემს პროექტებს — ზოგს უკვე კარგად ვფლობ, ზოგს კი ახლა ვსწავლობ."
       />
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <ul className="grid gap-4 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-5">
         {skills.map((skill, i) => (
-          <Reveal as="li" key={skill.name} delay={(i % 4) * 70}>
+          <Reveal as="li" key={skill.name} delay={i * 70}>
             <SkillCard skill={skill} />
           </Reveal>
         ))}
