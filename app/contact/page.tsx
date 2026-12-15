@@ -8,7 +8,7 @@ import { getSocialItems } from '@/components/social-links'
 
 export const metadata: Metadata = {
   title: 'კონტაქტი',
-  description: 'დამიკავშირდი — მომწერე შეტყობინება ან მიპოვე GitHub-ზე, LinkedIn-ზე და ელფოსტით.',
+  description: 'დამიკავშირდი — მომწერე შეტყობინება ან მიპოვე GitHub-ზე ან ელფოსტით.',
 }
 
 export default function ContactPage() {

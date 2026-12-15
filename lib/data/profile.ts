@@ -11,25 +11,22 @@ export interface Skill {
 }
 
 export const profile = {
-  firstName: 'სახელი',
-  lastName: 'გვარი',
-  fullName: 'სახელი გვარი',
-  initials: 'სგ',
+  firstName: 'გიგი',
+  lastName: 'კანდელაკი',
+  fullName: 'გიგი კანდელაკი',
+  initials: 'გკ',
   role: 'მოსწავლე | დამწყები პროგრამისტი',
   location: 'თბილისი, საქართველო',
   intro:
     'ვარ მოსწავლე, რომელსაც უყვარს ვებსაიტების, პატარა აპლიკაციებისა და თამაშების შექმნა. ყოველდღე ვსწავლობ რაიმე ახალს და ვცდილობ, ჩემი იდეები სუფთა და ლამაზ კოდად ვაქციო.',
   about:
     'პროგრამირებით სკოლაში დავინტერესდი, როცა პირველი HTML გვერდი შევქმენი. მას შემდეგ ვსწავლობ JavaScript-სა და Python-ს, ვაკეთებ პირად პროექტებს და ვეცნობი თანამედროვე ინსტრუმენტებს, როგორიცაა React და Git.',
-  // ჩასვი ფოტო public/images/ საქაღალდეში და მიუთითე გზა, მაგ: '/images/profile.jpg'
-  photo: '' as string,
   availability: 'ღია ვარ ახალი პროექტებისა და სტაჟირებისთვის',
 }
 
 export const socials = {
-  github: '' as string,
-  linkedin: '' as string,
-  email: '' as string,
+  github: 'https://github.com/kandogigi',
+  email: 'kandogigi@gmail.com',
 }
 
 export const skills: Skill[] = [
