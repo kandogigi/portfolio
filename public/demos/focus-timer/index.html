@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Focus — Pomodoro ტაიმერი</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#f3f1ec; --card:#ffffff; --line:#e2ded6; --ink:#1d1f24; --dim:#6b6f78; --accent:#2f6f5e; --accent-soft:#dcebe5; }
+  body.break{ --accent:#c0602f; --accent-soft:#f6e2d6; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ min-height:100vh; background:var(--bg); color:var(--ink); font-family:'Noto Sans Georgian',sans-serif;
+    display:flex; align-items:center; justify-content:center; padding:24px; transition:background .4s; }
+  main{ width:min(460px,100%); display:flex; flex-direction:column; gap:20px; }
+  header{ display:flex; justify-content:space-between; align-items:baseline; }
+  h1{ font-size:1.5rem; }
+  .sessions{ font-size:.85rem; color:var(--dim); }
+  .card{ background:var(--card); border:1px solid var(--line); border-radius:20px; padding:28px; display:flex; flex-direction:column; align-items:center; gap:22px; }
+  .modes{ display:flex; gap:6px; background:var(--bg); padding:5px; border-radius:12px; }
+  .modes button{ border:none; background:transparent; color:var(--dim); padding:8px 14px; border-radius:8px; font:inherit; font-size:.88rem; cursor:pointer; }
+  .modes button[aria-pressed="true"]{ background:var(--card); color:var(--accent); font-weight:600; box-shadow:0 1px 3px rgba(0,0,0,.08); }
+  .ring{ position:relative; width:240px; height:240px; }
+  .ring svg{ width:100%; height:100%; transform:rotate(-90deg); }
+  .ring circle{ fill:none; stroke-width:10; }
+  .ring .track{ stroke:var(--accent-soft); }
+  .ring .bar{ stroke:var(--accent); stroke-linecap:round; transition:stroke-dashoffset .5s linear, stroke .4s; }
+  .time{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+  .time b{ font-family:'JetBrains Mono',monospace; font-size:3.2rem; letter-spacing:-1px; }
+  .time span{ color:var(--dim); font-size:.85rem; }
+  .controls{ display:flex; gap:10px; }
+  .controls button{ font:inherit; font-weight:600; cursor:pointer; border-radius:12px; padding:12px 26px; border:1px solid var(--line); background:transparent; color:var(--ink); transition:transform .12s; }
+  .controls button:active{ transform:scale(.95); }
+  .controls .primary{ background:var(--accent); border-color:var(--accent); color:#fff; min-width:130px; }
+  form{ display:flex; gap:8px; }
+  input{ flex:1; font:inherit; padding:11px 14px; border:1px solid var(--line); border-radius:12px; background:var(--card); color:var(--ink); }
+  input:focus{ outline:2px solid var(--accent); outline-offset:1px; }
+  form button{ font:inherit; font-weight:600; padding:0 18px; border:none; border-radius:12px; background:var(--ink); color:var(--bg); cursor:pointer; }
+  ul{ list-style:none; display:flex; flex-direction:column; gap:8px; }
+  li{ display:flex; align-items:center; gap:10px; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
+  li label{ flex:1; display:flex; align-items:center; gap:10px; cursor:pointer; }
+  li input[type=checkbox]{ flex:none; width:18px; height:18px; accent-color:var(--accent); }
+  li.done label span{ text-decoration:line-through; color:var(--dim); }
+  li button{ border:none; background:none; color:var(--dim); cursor:pointer; font-size:1.1rem; }
+  .empty{ color:var(--dim); font-size:.88rem; text-align:center; padding:8px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1>Focus</h1>
+    <span class="sessions">დასრულებული სესიები: <b id="count">0</b></span>
+  </header>
+
+  <section class="card">
+    <div class="modes" role="group" aria-label="რეჟიმი">
+      <button data-mode="focus" data-min="25" aria-pressed="true">ფოკუსი</button>
+      <button data-mode="short" data-min="5" aria-pressed="false">მოკლე შესვენება</button>
+      <button data-mode="long" data-min="15" aria-pressed="false">გრძელი შესვენება</button>
+    </div>
+    <div class="ring">
+      <svg viewBox="0 0 120 120" aria-hidden="true">
+        <circle class="track" cx="60" cy="60" r="52"/>
+        <circle class="bar" id="bar" cx="60" cy="60" r="52"/>
+      </svg>
+      <div class="time" aria-live="polite"><b id="clock">25:00</b><span id="label">დროა იმუშაო</span></div>
+    </div>
+    <div class="controls">
+      <button class="primary" id="toggle">დაწყება</button>
+      <button id="reset">გადატვირთვა</button>
+    </div>
+  </section>
+
+  <form id="task-form">
+    <label for="task-input" class="sr-only" style="position:absolute;left:-9999px">ახალი დავალება</label>
+    <input id="task-input" placeholder="რაზე იმუშავებ?" maxlength="80" autocomplete="off">
+    <button type="submit">დამატება</button>
+  </form>
+  <ul id="tasks"></ul>
+</main>
+
+<script>
+const R = 52, CIRC = 2 * Math.PI * R;
+const bar = document.getElementById('bar');
+bar.style.strokeDasharray = CIRC;
+const clock = document.getElementById('clock'), label = document.getElementById('label');
+const toggleBtn = document.getElementById('toggle'), countEl = document.getElementById('count');
+const labels = { focus:'დროა იმუშაო', short:'ცოტა დაისვენე', long:'კარგად დაისვენე' };
+
+let mode = 'focus', total = 25*60, left = total, timer = null;
+let sessions = Number(localStorage.getItem('focus-sessions') || 0);
+countEl.textContent = sessions;
+
+function render(){
+  const m = String(Math.floor(left/60)).padStart(2,'0'), s = String(left%60).padStart(2,'0');
+  clock.textContent = `${m}:${s}`;
+  document.title = timer ? `${m}:${s} — Focus` : 'Focus — Pomodoro ტაიმერი';
+  bar.style.strokeDashoffset = CIRC * (1 - left/total);
+}
+function setMode(btn){
+  stop(); mode = btn.dataset.mode; total = left = Number(btn.dataset.min) * 60;
+  document.body.classList.toggle('break', mode !== 'focus');
+  document.querySelectorAll('.modes button').forEach(b => b.setAttribute('aria-pressed', String(b === btn)));
+  label.textContent = labels[mode]; render();
+}
+function beep(){
+  try {
+    const ac = new AudioContext(), o = ac.createOscillator(), g = ac.createGain();
+    o.connect(g); g.connect(ac.destination); o.frequency.value = 880;
+    g.gain.setValueAtTime(.2, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .8);
+    o.start(); o.stop(ac.currentTime + .8);
+  } catch {}
+}
+function tick(){
+  left--;
+  if (left <= 0){
+    left = 0; stop(); beep();
+    if (mode === 'focus'){ sessions++; localStorage.setItem('focus-sessions', sessions); countEl.textContent = sessions; }
+    const next = mode === 'focus' ? (sessions % 4 === 0 ? 'long' : 'short') : 'focus';
+    setMode(document.querySelector(`[data-mode="${next}"]`));
+    return;
+  }
+  render();
+}
+function start(){ timer = setInterval(tick, 1000); toggleBtn.textContent = 'პაუზა'; render(); }
+function stop(){ clearInterval(timer); timer = null; toggleBtn.textContent = 'დაწყება'; render(); }
+
+toggleBtn.addEventListener('click', () => timer ? stop() : start());
+document.getElementById('reset').addEventListener('click', () => { stop(); left = total; render(); });
+document.querySelectorAll('.modes button').forEach(b => b.addEventListener('click', () => setMode(b)));
+
+const list = document.getElementById('tasks'), input = document.getElementById('task-input');
+let tasks = JSON.parse(localStorage.getItem('focus-tasks') || '[]');
+function save(){ localStorage.setItem('focus-tasks', JSON.stringify(tasks)); }
+function renderTasks(){
+  list.replaceChildren();
+  if (!tasks.length){ const e = document.createElement('li'); e.className = 'empty'; e.textContent = 'დავალებები ჯერ არ არის'; list.append(e); return; }
+  tasks.forEach((t, i) => {
+    const li = document.createElement('li'); li.className = t.done ? 'done' : '';
+    const lab = document.createElement('label');
+    const cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = t.done;
+    cb.addEventListener('change', () => { t.done = cb.checked; save(); renderTasks(); });
+    const span = document.createElement('span'); span.textContent = t.text;
+    lab.append(cb, span);
+    const del = document.createElement('button'); del.setAttribute('aria-label', 'წაშლა'); del.textContent = '\u00d7';
+    del.addEventListener('click', () => { tasks.splice(i,1); save(); renderTasks(); });
+    li.append(lab, del); list.append(li);
+  });
+}
+document.getElementById('task-form').addEventListener('submit', e => {
+  e.preventDefault();
+  const text = input.value.trim(); if (!text) return;
+  tasks.push({ text, done:false }); save(); renderTasks(); input.value = '';
+});
+
+render(); renderTasks();
+</script>
+</body>
+</html>

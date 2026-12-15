@@ -25,6 +25,9 @@ export function ProjectCard({ project }: { project: Project }) {
       </div>
 
       <div className="flex flex-1 flex-col gap-4 p-5">
+        {project.badge && (
+          <p className="-mb-2 font-mono text-xs uppercase tracking-wider text-primary">{project.badge}</p>
+        )}
         <div className="flex items-start justify-between gap-3">
           <h3 className="text-lg font-semibold tracking-tight">
             {primaryUrl ? (

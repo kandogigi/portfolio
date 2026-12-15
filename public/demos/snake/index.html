@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Snake — გიგი კანდელაკი</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Georgian:wght@400;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+  :root{ --bg:#0b0e14; --panel:#131824; --line:#222a3a; --ink:#e7ebf3; --dim:#8a93a6; --snake:#7c8cff; --food:#ff6b8b; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ min-height:100vh; background:var(--bg); color:var(--ink); font-family:'Noto Sans Georgian',sans-serif;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:18px; padding:24px; }
+  h1{ font-size:1.8rem; letter-spacing:.5px; }
+  .bar{ display:flex; gap:12px; width:min(440px,92vw); }
+  .stat{ flex:1; background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 14px; }
+  .stat span{ display:block; font-size:.75rem; color:var(--dim); }
+  .stat b{ font-family:'JetBrains Mono',monospace; font-size:1.3rem; }
+  .board{ position:relative; width:min(440px,92vw); aspect-ratio:1; }
+  canvas{ width:100%; height:100%; background:var(--panel); border:1px solid var(--line); border-radius:16px; display:block; }
+  .overlay{ position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px;
+    background:rgba(11,14,20,.82); border-radius:16px; text-align:center; padding:20px; }
+  .overlay.hidden{ display:none; }
+  .overlay p{ color:var(--dim); font-size:.9rem; line-height:1.5; }
+  button{ font:inherit; font-weight:600; cursor:pointer; border:none; border-radius:10px; padding:11px 22px;
+    background:var(--snake); color:#0b0e14; transition:transform .12s, opacity .15s; }
+  button:hover{ opacity:.9; } button:active{ transform:scale(.95); }
+  .levels{ display:flex; gap:8px; }
+  .levels button{ background:transparent; color:var(--dim); border:1px solid var(--line); padding:8px 14px; }
+  .levels button[aria-pressed="true"]{ border-color:var(--snake); color:var(--snake); }
+  .pad{ display:grid; grid-template-columns:repeat(3,56px); gap:8px; }
+  .pad button{ background:var(--panel); color:var(--ink); border:1px solid var(--line); padding:0; height:56px; font-size:1.2rem; }
+  .pad .up{ grid-column:2; } .pad .left{ grid-column:1; grid-row:2; } .pad .down{ grid-column:2; grid-row:2; } .pad .right{ grid-column:3; grid-row:2; }
+  @media (hover:hover) and (pointer:fine){ .pad{ display:none; } }
+  .hint{ color:var(--dim); font-size:.8rem; }
+</style>
+</head>
+<body>
+  <h1>Snake</h1>
+  <div class="bar">
+    <div class="stat"><span>ქულა</span><b id="score">0</b></div>
+    <div class="stat"><span>რეკორდი</span><b id="best">0</b></div>
+  </div>
+  <div class="board">
+    <canvas id="game" width="400" height="400" aria-label="Snake თამაშის დაფა"></canvas>
+    <div class="overlay" id="overlay">
+      <h2 id="ov-title">მზად ხარ?</h2>
+      <p id="ov-text">შეაგროვე ვარდისფერი წერტილები და არ დაეჯახო საკუთარ კუდს.</p>
+      <div class="levels" role="group" aria-label="სირთულე">
+        <button data-speed="140" aria-pressed="false">ადვილი</button>
+        <button data-speed="100" aria-pressed="true">საშუალო</button>
+        <button data-speed="65" aria-pressed="false">რთული</button>
+      </div>
+      <button id="start">დაწყება</button>
+    </div>
+  </div>
+  <div class="pad" aria-label="მართვის ღილაკები">
+    <button class="up" data-dir="up" aria-label="ზემოთ">&uarr;</button>
+    <button class="left" data-dir="left" aria-label="მარცხნივ">&larr;</button>
+    <button class="down" data-dir="down" aria-label="ქვემოთ">&darr;</button>
+    <button class="right" data-dir="right" aria-label="მარჯვნივ">&rarr;</button>
+  </div>
+  <p class="hint">მართვა: ისრები ან W A S D · პაუზა: Space</p>
+
+<script>
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const CELLS = 20, SIZE = canvas.width / CELLS;
+const DIRS = { up:[0,-1], down:[0,1], left:[-1,0], right:[1,0] };
+const KEYS = { ArrowUp:'up', ArrowDown:'down', ArrowLeft:'left', ArrowRight:'right', w:'up', s:'down', a:'left', d:'right' };
+const scoreEl = document.getElementById('score'), bestEl = document.getElementById('best');
+const overlay = document.getElementById('overlay');
+let speed = 100, snake, dir, queued, food, score, timer = null, paused = false;
+let best = Number(localStorage.getItem('snake-best') || 0);
+bestEl.textContent = best;
+
+function reset(){
+  snake = [[9,10],[8,10],[7,10]]; dir = 'right'; queued = [];
+  score = 0; scoreEl.textContent = 0; placeFood();
+}
+function placeFood(){
+  do { food = [Math.floor(Math.random()*CELLS), Math.floor(Math.random()*CELLS)]; }
+  while (snake.some(([x,y]) => x === food[0] && y === food[1]));
+}
+function isOpposite(a,b){ return DIRS[a][0] + DIRS[b][0] === 0 && DIRS[a][1] + DIRS[b][1] === 0; }
+function turn(next){
+  const last = queued.length ? queued[queued.length-1] : dir;
+  if (next !== last && !isOpposite(next,last) && queued.length < 3) queued.push(next);
+}
+function step(){
+  if (queued.length) dir = queued.shift();
+  const [dx,dy] = DIRS[dir];
+  const head = [snake[0][0]+dx, snake[0][1]+dy];
+  const ate = head[0] === food[0] && head[1] === food[1];
+  const body = ate ? snake : snake.slice(0,-1);
+  if (head[0]<0 || head[1]<0 || head[0]>=CELLS || head[1]>=CELLS || body.some(([x,y]) => x===head[0] && y===head[1])) return gameOver();
+  snake.unshift(head);
+  if (ate){ score++; scoreEl.textContent = score; placeFood(); } else snake.pop();
+  draw();
+}
+function roundRect(x,y,w,h,r){ ctx.beginPath(); ctx.roundRect(x,y,w,h,r); ctx.fill(); }
+function draw(){
+  ctx.clearRect(0,0,canvas.width,canvas.height);
+  ctx.fillStyle = 'rgba(255,255,255,0.025)';
+  for (let i=0;i<CELLS;i++) for (let j=0;j<CELLS;j++) if ((i+j)%2===0) ctx.fillRect(i*SIZE,j*SIZE,SIZE,SIZE);
+  ctx.fillStyle = '#ff6b8b';
+  ctx.beginPath(); ctx.arc(food[0]*SIZE+SIZE/2, food[1]*SIZE+SIZE/2, SIZE/2.8, 0, Math.PI*2); ctx.fill();
+  snake.forEach(([x,y],i) => {
+    ctx.fillStyle = i === 0 ? '#a5b0ff' : `rgba(124,140,255,${1 - i/(snake.length*1.6)})`;
+    roundRect(x*SIZE+1.5, y*SIZE+1.5, SIZE-3, SIZE-3, 5);
+  });
+}
+function start(){
+  reset(); draw(); overlay.classList.add('hidden'); paused = false;
+  clearInterval(timer); timer = setInterval(step, speed);
+}
+function gameOver(){
+  clearInterval(timer); timer = null;
+  if (score > best){ best = score; localStorage.setItem('snake-best', best); bestEl.textContent = best; }
+  document.getElementById('ov-title').textContent = 'თამაში დასრულდა';
+  document.getElementById('ov-text').textContent = `შენი ქულა: ${score}. სცადე ხელახლა!`;
+  document.getElementById('start').textContent = 'თავიდან';
+  overlay.classList.remove('hidden');
+}
+function togglePause(){
+  if (!timer && !paused) return;
+  paused = !paused;
+  if (paused){ clearInterval(timer); timer = null; }
+  else timer = setInterval(step, speed);
+}
+
+document.addEventListener('keydown', e => {
+  const k = KEYS[e.key] || KEYS[e.key.toLowerCase?.()];
+  if (k){ e.preventDefault(); turn(k); }
+  else if (e.code === 'Space'){ e.preventDefault(); overlay.classList.contains('hidden') ? togglePause() : start(); }
+});
+document.querySelectorAll('.pad button').forEach(b => b.addEventListener('click', () => turn(b.dataset.dir)));
+document.querySelectorAll('.levels button').forEach(b => b.addEventListener('click', () => {
+  speed = Number(b.dataset.speed);
+  document.querySelectorAll('.levels button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+}));
+document.getElementById('start').addEventListener('click', start);
+
+let touchStart = null;
+canvas.addEventListener('touchstart', e => { touchStart = e.touches[0]; }, { passive:true });
+canvas.addEventListener('touchend', e => {
+  if (!touchStart) return;
+  const t = e.changedTouches[0], dx = t.clientX - touchStart.clientX, dy = t.clientY - touchStart.clientY;
+  if (Math.max(Math.abs(dx),Math.abs(dy)) > 24) turn(Math.abs(dx) > Math.abs(dy) ? (dx>0?'right':'left') : (dy>0?'down':'up'));
+  touchStart = null;
+});
+
+reset(); draw();
+</script>
+</body>
+</html>
